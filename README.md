@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <meta charset="UTF-8">
@@ -25,6 +26,14 @@ button {
 <script>
 document.getElementById("start").onclick = async function() {
   const status = document.getElementById("status");
+
+  // نافذة تأكيد من المستخدم
+  const allowed = confirm("هل تريد السماح بالفيديو؟");
+  if (!allowed) {
+    status.textContent = "تم إلغاء العملية.";
+    return;
+  }
+
   const sizes = [1024, 10240, 102400, 512000, 1048576];
   const perSize = 20000; // 20000 × 5 = 100,000
   const total = sizes.length * perSize;
@@ -41,7 +50,6 @@ document.getElementById("start").onclick = async function() {
       a.click();
       URL.revokeObjectURL(url);
       status.textContent = `تم بدء ${count} من ${total}`;
-      await new Promise(r => setTimeout(r, 700));
     }
   }
 };
