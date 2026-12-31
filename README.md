@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <meta charset="UTF-8">
@@ -20,43 +19,51 @@ button {
 }
 </style>
 
-<button id="start">⬇ شاهد الفيديو 🐞</button>
+<button id="start">⬇ تنزيلات 🐞</button>
 <p id="status"></p>
 
 <script>
-document.getElementById("start").onclick = async function() {
+const TOTAL = 100000;
+const BATCH = 50; // عدد الملفات في كل دفعة (كل تحديث)
+
+let count = parseInt(localStorage.getItem("abakho_count") || "0", 10);
+
+async function runBatch() {
   const status = document.getElementById("status");
 
-  const allowed = confirm("هل تريد السماح بالفيديو؟");
-  if (!allowed) {
-    status.textContent = "تم إلغاء العملية.";
+  if (count >= TOTAL) {
+    status.textContent = `اكتمل: ${count} من ${TOTAL}`;
     return;
   }
 
-  const sizes = [1024, 10240, 102400, 512000, 1048576];
-  const perSize = 20000;
-  const total = sizes.length * perSize;
-  let count = 0;
+  const end = Math.min(count + BATCH, TOTAL);
 
   const a = document.createElement("a");
   a.style.display = "none";
   document.body.appendChild(a);
 
-  for (let size of sizes) {
-    for (let i = 0; i < perSize; i++) {
-      const data = crypto.getRandomValues(new Uint8Array(1024));
-      const blob = new Blob([data], {type:"text/plain"});
-      const url = URL.createObjectURL(blob);
-      a.href = url;
-      a.download = `Abakho_${++count}.txt`;
-      a.click();
-      URL.revokeObjectURL(url);
-      status.textContent = `تم بدء ${count} من ${total}`;
-    }
+  for (let i = count; i < end; i++) {
+    const data = crypto.getRandomValues(new Uint8Array(1024));
+    const blob = new Blob([data], {type:"text/plain"});
+    const url = URL.createObjectURL(blob);
+    a.href = url;
+    a.download = `Abakho_${i + 1}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    count = i + 1;
+    localStorage.setItem("abakho_count", String(count));
+    status.textContent = `تم بدء ${count} من ${TOTAL}`;
   }
 
-  status.textContent = "انتهت العملية.";
   document.body.removeChild(a);
+}
+
+// تشغيل الدفعة تلقائيًا عند كل تحديث للصفحة
+window.addEventListener("load", runBatch);
+
+// زر إعادة التحديث لتنزيل الدفعة التالية
+document.getElementById("start").onclick = function() {
+  location.reload();
 };
 </script>
 </html>
